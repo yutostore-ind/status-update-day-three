@@ -22,6 +22,15 @@ if (line.length < 1 || line.length > MAX_ENTRY_CHARS || !line.trim()) {
     `entry line must be 1-${MAX_ENTRY_CHARS} characters, got ${line.length}`,
   );
 }
+// One true status-update line: no embedded newline, and it must
+// carry both the day-three cue and the five-minute-task cue the
+// brief's first criterion asks for.
+if (/[\r\n]/.test(line)) {
+  throw new Error("entry line must be a single line");
+}
+if (!/day three/i.test(line) || !/five-minute/i.test(line)) {
+  throw new Error("entry line must mention day three and the five-minute task");
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line + "\n", "utf8");
